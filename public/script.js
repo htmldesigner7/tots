@@ -206,8 +206,20 @@
       centre: 'Please select a centre.', programme: 'Please select a programme.', position: 'Please select a position.',
       qualification: 'Please enter your qualification.', cv: 'Please upload your CV.', consent: 'Please tick the box to continue.'
     };
-    var phoneRe = new RegExp('^[+0-9][0-9 ()-]{6,}$');
+    var phoneRe = new RegExp('^[0-9]{10,15}$');
+    var expRe = new RegExp('^[0-9]{1,2}([.][0-9])?$');
     var emailRe = new RegExp('^[^ @]+@[^ @]+[.][^ @]{2,}$');
+    // numeric-only fields: drop anything that is not a digit as the user types or pastes
+    form.querySelectorAll('[data-digits]').forEach(function (n) {
+      n.addEventListener('input', function () { var c = n.value.replace(/[^0-9]/g, ''); if (c !== n.value) n.value = c; });
+    });
+    form.querySelectorAll('[data-decimal]').forEach(function (n) {
+      n.addEventListener('input', function () {
+        var c = n.value.replace(/[^0-9.]/g, ''), i = c.indexOf('.');
+        if (i >= 0) c = c.slice(0, i + 1) + c.slice(i + 1).replace(/[.]/g, '');
+        if (c !== n.value) n.value = c;
+      });
+    });
     // returns an error message for a field, or '' when it is fine
     var check = function (f) {
       var v = f.type === 'checkbox' || f.type === 'file' ? '' : f.value.trim();
@@ -215,7 +227,8 @@
         var empty = f.type === 'checkbox' ? !f.checked : f.type === 'file' ? !f.files.length : !v;
         if (empty) return requiredMsg[f.name] || 'This field is required.';
       }
-      if (f.type === 'tel' && v && !phoneRe.test(v)) return 'Please enter a valid phone number.';
+      if (f.type === 'tel' && v && !phoneRe.test(v)) return 'Please enter a valid phone number (digits only, 10 to 15 digits).';
+      if (f.name === 'experience' && v && !expRe.test(v)) return 'Please enter experience in years, as a number.';
       if (f.type === 'email' && v && !emailRe.test(v)) return 'Please enter a valid email address.';
       if (f.type === 'file' && f.files.length) {
         var file = f.files[0], ext = (file.name.split('.').pop() || '').toLowerCase();

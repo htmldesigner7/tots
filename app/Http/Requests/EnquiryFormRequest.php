@@ -24,7 +24,7 @@ class EnquiryFormRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:120'],
-            'phone' => ['required', 'string', 'max:30', 'regex:/^[+\d][\d\s()-]{6,}$/'],
+            'phone' => ['required', 'string', 'regex:/^[0-9]{10,15}$/'],
             'email' => ['nullable', 'email:rfc', 'max:150'],
             'centre' => ['required', Rule::in(Settings::lines('enquiry_centres'))],
             'programme' => ['required', Rule::in(Settings::lines('enquiry_programmes'))],
@@ -40,7 +40,7 @@ class EnquiryFormRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'phone.regex' => 'Please enter a valid phone number.',
+            'phone.regex' => 'Please enter a valid phone number (digits only, 10 to 15 digits).',
             'consent.accepted' => 'Please agree to be contacted about your enquiry.',
             'centre.required' => 'Please select a centre.',
             'programme.required' => 'Please select a programme.',
