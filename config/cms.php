@@ -121,7 +121,7 @@ return [
             'favicon' => ['type' => 'image', 'label' => 'Favicon (square PNG)', 'default' => ['src' => 'assets/img/favicon.png', 'media_id' => null, 'alt' => '']],
         ],
         'Header & footer' => [
-            'header_cta_label' => ['type' => 'text', 'label' => 'Header button label', 'default' => 'Book a Visit', 'rules' => 'required|string|max:40'],
+            'header_cta_label' => ['type' => 'text', 'label' => 'Header button label', 'default' => 'Enquire Now', 'rules' => 'required|string|max:40'],
             'header_cta_url' => ['type' => 'link', 'label' => 'Header button link', 'default' => '/contact#enquiry', 'rules' => 'required|string|max:255'],
             'footer_tagline' => ['type' => 'textarea', 'label' => 'Footer tagline (one line per row)', 'default' => "Play is meaningful.\nChildhood is precious.", 'rules' => 'nullable|string|max:200'],
             'footer_hand' => ['type' => 'text', 'label' => 'Footer handwritten note', 'default' => 'a little hello can start a lot.', 'rules' => 'nullable|string|max:120'],
