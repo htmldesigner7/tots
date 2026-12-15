@@ -7,9 +7,31 @@ class SiteUrl
     /** Configured public base URL without trailing slash (Settings → Website URL, else APP_URL). */
     public static function base(): string
     {
-        $base = (string) (Settings::get('site_url') ?: config('app.url'));
+        $base = rtrim((string) (Settings::get('site_url') ?: config('app.url')), '/');
 
-        return rtrim($base, '/');
+        // Safety net: if the configured URL is a local/dev address (localhost, 127.0.0.1,
+        // *.test, *.local) or ends in /public, but the site is actually being served from
+        // a real domain, use the real domain so canonicals/sitemap/OG/JSON-LD never leak localhost.
+        if (self::looksLocal($base) && app()->bound('request')) {
+            $origin = request()->getSchemeAndHttpHost();
+            if (! self::looksLocal($origin)) {
+                return rtrim($origin, '/');
+            }
+        }
+
+        return $base;
+    }
+
+    /** Whether a URL points at a local/dev address or exposes the /public folder. */
+    private static function looksLocal(string $url): bool
+    {
+        $host = strtolower((string) parse_url($url, PHP_URL_HOST));
+        $path = (string) parse_url($url, PHP_URL_PATH);
+
+        return $host === ''
+            || in_array($host, ['localhost', '127.0.0.1', '::1', '[::1]'], true)
+            || preg_match('/\.(test|local|localhost|invalid)$/', $host) === 1
+            || preg_match('#/public/?$#', $path) === 1;
     }
 
     /** Absolute canonical URL for a site path (used for canonical, sitemap, OG, JSON-LD). */
